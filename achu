@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCrop AI - Intelligent Farming Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" patternUnits="userSpaceOnUse" width="100" height="100"><circle cx="25" cy="25" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .title-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .title-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .language-switcher {
+            display: flex;
+            gap: 10px;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: #2c3e50;
+            padding: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-tabs {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 18px 20px;
+            text-align: center;
+            background: #34495e;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-right: 1px solid #2c3e50;
+            font-weight: 500;
+        }
+
+        .nav-tab:hover {
+            background: #3498db;
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: #27ae60;
+            box-shadow: inset 0 -3px 0 #2ecc71;
+        }
+
+        .nav-tab:last-child {
+            border-right: none;
+        }
+
+        /* Page Content */
+        .page {
+            display: none;
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Page */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .hero-section h2 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        /* Soil Analysis Page */
+        .analysis-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .input-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #27ae60;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+
+        .unit-label {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 18px 50px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .optimal { background: #d5f4e6; color: #27ae60; }
+        .moderate { background: #ffeaa7; color: #f39c12; }
+        .low { background: #fab1a0; color: #e74c3c; }
+
+        .crop-recommendation {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #27ae60;
+            transition: transform 0.3s;
+        }
+
+        .crop-recommendation:hover {
+            transform: translateX(5px);
+        }
+
+        .crop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .crop-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .confidence-badge {
+            background: #27ae60;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Market Data */
+        .market-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .market-table th, .market-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .market-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .price-trend {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .trend-up { background: #d1f2eb; color: #27ae60; }
+        .trend-down { background: #fadbd8; color: #e74c3c; }
+
+        /* Weather Widget */
+        .weather-widget {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .weather-widget h3 {
+            margin-bottom: 15px;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .weather-item {
+            text-align: center;
+        }
+
+        .weather-item .value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .nav-tab {
+                flex: 1;
+                min-width: 50%;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #27ae60;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">🌾</div>
+                    <div class="title-section">
+                        <h1 id="main-title">SmartCrop AI</h1>
+                        <p id="main-subtitle">Intelligent Crop Recommendation System</p>
+                    </div>
+                </div>
+                <div class="language-switcher">
+                    <button class="lang-btn active" onclick="switchLanguage('en')">English</button>
+                    <button class="lang-btn" onclick="switchLanguage('hi')">हिंदी</button>
+                    <button class="lang-btn" onclick="switchLanguage('ta')">தமிழ்</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-bar">
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="showPage('home')" id="nav-home">🏠 Home</div>
+                <div class="nav-tab" onclick="showPage('analysis')" id="nav-analysis">🔬 Soil Analysis</div>
+                <div class="nav-tab" onclick="showPage('dashboard')" id="nav-dashboard">📊 Dashboard</div>
+                <div class="nav-tab" onclick="showPage('market')" id="nav-market">💰 Market Data</div>
+                <div class="nav-tab" onclick="showPage('weather')" id="nav-weather">🌤️ Weather</div>
+            </div>
+        </div>
+
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="hero-section">
+                <h2 id="hero-title">AI-Powered Crop Recommendations for Modern Farmers</h2>
+                <p id="hero-description">Get personalized crop recommendations based on real-time soil analysis, weather forecasts, market trends, and satellite data. Our AI considers crop rotation, soil fertility, and local market demands to maximize your farming success.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🛰️</div>
+                    <h3 id="feature1-title">Satellite Data Integration</h3>
+                    <p id="feature1-desc">Real-time soil properties from Soil Grids and Bhuvan APIs for accurate field-level analysis</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌡️</div>
+                    <h3 id="feature2-title">Weather Forecasting</h3>
+                    <p id="feature2-desc">Localized weather predictions to optimize planting and harvesting schedules</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3 id="feature3-title">Crop Rotation Analysis</h3>
+                    <p id="feature3-desc">Smart recommendations considering past crop rotations to maintain soil fertility</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3 id="feature4-title">Market Intelligence</h3>
+                    <p id="feature4-desc">Real-time market prices and demand trends from agricultural marketplaces</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3 id="feature5-title">AI-Powered Insights</h3>
+                    <p id="feature5-desc">Machine learning models providing personalized recommendations for maximum yield</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <h3 id="feature6-title">Multilingual Support</h3>
+                    <p id="feature6-desc">Available in multiple languages to support farmers across different regions</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soil Analysis Page -->
+        <div id="analysis" class="page">
+            <div class="analysis-container">
+                <div class="input-section">
+                    <h2 id="analysis-title">Soil Analysis & Farm Details</h2>
+                    
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label for="ph" id="ph-label">pH Level</label>
+                            <input type="number" id="ph" placeholder="6.5" step="0.1" min="0" max="14">
+                            <span class="unit-label">pH</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="nitrogen" id="nitrogen-label">Nitrogen (N)</label>
+                            <input type="number" id="nitrogen" placeholder="40" min="0">
+                            <span class="unit-label">mg/kg</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="phosphorus" id="phosphorus-label">Phosphorus (P)</label>
+                            <input type="number" id="phosphorus" placeholder="25" min="0">
+                            <span class="unit-label">mg/kg</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="potassium" id="potassium-label">Potassium (K)</label>
+                            <input type="number" id="potassium" placeholder="20" min="0">
+                            <span class="unit-label">mg/kg</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="temperature" id="temperature-label">Temperature</label>
+                            <input type="number" id="temperature" placeholder="25" min="-10" max="50">
+                            <span class="unit-label">°C</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="humidity" id="humidity-label">Humidity</label>
+                            <input type="number" id="humidity" placeholder="65" min="0" max="100">
+                            <span class="unit-label">%</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="rainfall" id="rainfall-label">Rainfall</label>
+                            <input type="number" id="rainfall" placeholder="100" min="0">
+                            <span class="unit-label">mm</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="location" id="location-label">Farm Location</label>
+                            <input type="text" id="location" placeholder="Enter city/district">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="farm-size" id="farm-size-label">Farm Size</label>
+                            <input type="number" id="farm-size" placeholder="2.5" min="0" step="0.1">
+                            <span class="unit-label">acres</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="prev-crop" id="prev-crop-label">Previous Crop</label>
+                            <select id="prev-crop">
+                                <option value="">Select previous crop</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="rice">Rice</option>
+                                <option value="maize">Maize</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="sugarcane">Sugarcane</option>
+                                <option value="none">First time farming</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="analyze-btn" onclick="runAnalysis()" id="analyze-btn">
+                        🔍 Get AI Recommendations
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page">
+            <div class="loading" id="loading-screen">
+                <div class="spinner"></div>
+                <p id="loading-text">Analyzing your soil data and generating recommendations...</p>
+            </div>
+            
+            <div id="dashboard-content" style="display: none;">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3 id="soil-analysis-title">📋 Soil Analysis Results</h3>
+                        <div class="metric-row">
+                            <span id="ph-result-label">pH Level:</span>
+                            <span class="metric-value optimal" id="ph-result">6.5 (Optimal)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span id="nitrogen-result-label">Nitrogen (N):</span>
+                            <span class="metric-value moderate" id="nitrogen-result">40 mg/kg (Moderate)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span id="phosphorus-result-label">Phosphorus (P):</span>
+                            <span class="metric-value optimal" id="phosphorus-result">25 mg/kg (Good)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span id="potassium-result-label">Potassium (K):</span>
+                            <span class="metric-value low" id="potassium-result">20 mg/kg (Low)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span id="soil-quality-label">Overall Soil Quality:</span>
+                            <span class="metric-value optimal" id="soil-quality">Good for cultivation</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3 id="recommendations-title">🌾 Top Crop Recommendations</h3>
+                        
+                        <div class="crop-recommendation">
+                            <div class="crop-header">
+                                <span class="crop-name" id="crop1-name">🌽 Maize (Corn)</span>
+                                <span class="confidence-badge">95%</span>
+                            </div>
+                            <p id="crop1-desc">Perfect match for your soil conditions. Expected yield: 4-6 tons/hectare</p>
+                            <small style="color: #7f8c8d;" id="crop1-season">Best season: March-June</small>
+                        </div>
+
+                        <div class="crop-recommendation">
+                            <div class="crop-header">
+                                <span class="crop-name" id="crop2-name">🌾 Wheat</span>
+                                <span class="confidence-badge">88%</span>
+                            </div>
+                            <p id="crop2-desc">Good option with current soil nutrients. Expected yield: 3-4 tons/hectare</p>
+                            <small style="color: #7f8c8d;" id="crop2-season">Best season: October-December</small>
+                        </div>
+
+                        <div class="crop-recommendation">
+                            <div class="crop-header">
+                                <span class="crop-name" id="crop3-name">🥔 Potato</span>
+                                <span class="confidence-badge">75%</span>
+                            </div>
+                            <p id="crop3-desc">Suitable but requires potassium supplementation</p>
+                            <small style="color: #7f8c8d;" id="crop3-season">Best season: January-February</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3 id="fertilizer-title">💊 Fertilizer Recommendations</h3>
+                        <ul style="line-height: 2; color: #2c3e50;">
+                            <li id="fertilizer1">Apply 50kg urea per acre to boost nitrogen</li>
+                            <li id="fertilizer2">Add 30kg muriate of potash for potassium</li>
+                            <li id="fertilizer3">Use 25kg DAP for phosphorus maintenance</li>
+                            <li id="fertilizer4">Consider organic compost for soil health</li>
+                        </ul>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3 id="practices-title">🌱 Farming Best Practices</h3>
+                        <ul style="line-height: 2; color: #2c3e50;">
+                            <li id="practice1">Test soil every 6 months</li>
+                            <li id="practice2">Implement crop rotation for soil fertility</li>
+                            <li id="practice3">Use drip irrigation for water efficiency</li>
+                            <li id="practice4">Monitor pest and disease patterns</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Data Page -->
+        <div id="market" class="page">
+            <div class="dashboard-card">
+                <h3 id="market-title">💰 Current Market Prices & Trends</h3>
+                <table class="market-table">
+                    <thead>
+                        <tr>
+                            <th id="market-crop-header">Crop</th>
+                            <th id="market-price-header">Current Price</th>
+                            <th id="market-trend-header">Trend</th>
+                            <th id="market-demand-header">Demand</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🌽 Maize</td>
+                            <td>₹1,850/quintal</td>
+                            <td><span class="price-trend trend-up">↗ +5.2%</span></td>
+                            <td>High</td>
+                        </tr>
+                        <tr>
+                            <td>🌾 Wheat</td>
+                            <td>₹2,100/quintal</td>
+                            <td><span class="price-trend trend-up">↗ +2.1%</span></td>
+                            <td>Moderate</td>
+                        </tr>
+                        <tr>
+                            <td>🥔 Potato</td>
+                            <td>₹800/quintal</td>
+                            <td><span class="price-trend trend-down">↘ -3.5%</span></td>
+                            <td>Low</td>
+                        </tr>
+                        <tr>
+                            <td>🍅 Tomato</td>
+                            <td>₹2,500/quintal</td>
+                            <td><span class="price-trend trend-up">↗ +8.7%</span></td>
+                            <td>Very High</td>
+                        </tr>
+                        <tr>
+                            <td>🧅 Onion</td>
+                            <td>₹1,200/quintal</td>
+                            <td><span class="price-trend trend-up">↗ +12.3%</span></td>
+                            <td>High</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Weather Page -->
+        <div id="weather" class="page">
+            <div class="dashboard-grid">
+                <div class="weather-widget">
+                    <h3 id="weather-title">🌤️ 7-Day Weather Forecast</h3>
+                    <div class="weather-details">
+                        <div class="weather-item">
+                            <div>Today</div>
+                            <div class="value">28°C</div>
+                            <div>☀️ Sunny</div>
+                        </div>
+                        <div class="weather-item">
+                            <div>Tomorrow</div>
+                            <div class="value">26°C</div>
+                            <div>⛅ Cloudy</div>
+                        </div>
+                        <div class="weather-item">
+                            <div>Day 3</div>
+                            <div class="value">24°C</div>
+                            <div>🌧️ Rain</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3 id="rainfall-title">🌧️ Rainfall Prediction</h3>
+                    <div style="padding: 20px; text-align: center;">
+                        <div style="font-size: 2rem; color: #3498db; margin-bottom: 15px;">15mm</div>
+                        <p id="rainfall-desc">Expected rainfall in next 7 days</p>
+                        <div style="margin-top: 20px; padding: 15px; background: #e8f4fd; border-radius: 8px;">
+                            <p id="irrigation-advice"><strong>💧 Irrigation Advice:</strong> Reduce watering for next 3 days due to expected rainfall</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3 id="farming-calendar-title">📅 Farming Calendar Recommendations</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div style="padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #27ae60;">
+                        <h4 style="color: #27ae60; margin-bottom: 10px;">🌱 Planting Phase</h4>
+                        <p id="planting-advice">Best time: March 15-30 for Maize</p>
+                    </div>
+                    <div style="padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #3498db;">
+                        <h4 style="color: #3498db; margin-bottom: 10px;">💊 Fertilization</h4>
+                        <p id="fertilization-advice">Apply base fertilizer: March 10-15</p>
+                    </div>
+                    <div style="padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #f39c12;">
+                        <h4 style="color: #f39c12; margin-bottom: 10px;">🚿 Irrigation</h4>
+                        <p id="irrigation-schedule">Next watering: March 28</p>
+                    </div>
+                    <div style="padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                        <h4 style="color: #e74c3c; margin-bottom: 10px;">🌾 Harvest</h4>
+                        <p id="harvest-advice">Expected harvest: July 15-30</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Language translations
+        const translations = {
+            en: {
+                'main-title': 'SmartCrop AI',
+                'main-subtitle': 'Intelligent Crop Recommendation System',
+                'nav-home': '🏠 Home',
+                'nav-analysis': '🔬 Soil Analysis',
+                'nav-dashboard': '📊 Dashboard',
+                'nav-market': '💰 Market Data',
+                'nav-weather': '🌤️ Weather',
+                'hero-title': 'AI-Powered Crop Recommendations for Modern Farmers',
+                'hero-description': 'Get personalized crop recommendations based on real-time soil analysis, weather forecasts, market trends, and satellite data. Our AI considers crop rotation, soil fertility, and local market demands to maximize your farming success.',
+                'feature1-title': 'Satellite Data Integration',
+                'feature1-desc': 'Real-time soil properties from Soil Grids and Bhuvan APIs for accurate field-level analysis',
+                'feature2-title': 'Weather Forecasting',
+                'feature2-desc': 'Localized weather predictions to optimize planting and harvesting schedules',
+                'feature3-title': 'Crop Rotation Analysis',
+                'feature3-desc': 'Smart recommendations considering past crop rotations to maintain soil fertility',
+                'feature4-title': 'Market Intelligence',
+                'feature4-desc': 'Real-time market prices and demand trends from agricultural marketplaces',
+                'feature5-title': 'AI-Powered Insights',
+                'feature5-desc': 'Machine learning models providing personalized recommendations for maximum yield',
+                'feature6-title': 'Multilingual Support',
+                'feature6-desc': 'Available in multiple languages to support farmers across different regions',
+                'analysis-title': 'Soil Analysis & Farm Details',
+                'ph-label': 'pH Level',
+                'nitrogen-label': 'Nitrogen (N)',
+                'phosphorus-label': 'Phosphorus (P)',
+                'potassium-label': 'Potassium (K)',
+                'temperature-label': 'Temperature',
+                'humidity-label': 'Humidity',
+                'rainfall-label': 'Rainfall',
+                'location-label': 'Farm Location',
+                'farm-size-label': 'Farm Size',
+                'prev-crop-label': 'Previous Crop',
+                'analyze-btn': '🔍 Get AI Recommendations',
+                'loading-text': 'Analyzing your soil data and generating recommendations...',
+                'soil-analysis-title': '📋 Soil Analysis Results'
+            },
+            hi: {
+                'main-title': 'स्मार्टक्रॉप AI',
+                'main-subtitle': 'बुद्धिमान फसल सिफारिश प्रणाली',
+                'nav-home': '🏠 मुख्य पृष्ठ',
+                'nav-analysis': '🔬 मिट्टी विश्लेषण',
+                'nav-dashboard': '📊 डैशबोर्ड',
+                'nav-market': '💰 बाजार डेटा',
+                'nav-weather': '🌤️ मौसम',
+                'hero-title': 'आधुनिक किसानों के लिए AI-संचालित फसल सिफारिशें',
+                'hero-description': 'वास्तविक समय मिट्टी विश्लेषण, मौसम पूर्वानुमान, बाजार रुझान और उपग्रह डेटा के आधार पर व्यक्तिगत फसल सिफारिशें प्राप्त करें।',
+                'feature1-title': 'उपग्रह डेटा एकीकरण',
+                'feature1-desc': 'सटीक क्षेत्र-स्तरीय विश्लेषण के लिए मिट्टी ग्रिड और भुवन APIs से वास्तविक समय मिट्टी गुण',
+                'feature2-title': 'मौसम पूर्वानुमान',
+                'feature2-desc': 'रोपण और कटाई कार्यक्रम को अनुकूलित करने के लिए स्थानीयकृत मौसम भविष्यवाणियां',
+                'feature3-title': 'फसल चक्र विश्लेषण',
+                'feature3-desc': 'मिट्टी की उर्वरता बनाए रखने के लिए पिछले फसल चक्रों को ध्यान में रखते हुए स्मार्ट सिफारिशें',
+                'feature4-title': 'बाजार बुद्धिमत्ता',
+                'feature4-desc': 'कृषि बाजारों से वास्तविक समय बाजार मूल्य और मांग रुझान',
+                'feature5-title': 'AI-संचालित अंतर्दृष्टि',
+                'feature5-desc': 'अधिकतम उपज के लिए व्यक्तिगत सिफारिशें प्रदान करने वाले मशीन लर्निंग मॉडल',
+                'feature6-title': 'बहुभाषी समर्थन',
+                'feature6-desc': 'विभिन्न क्षेत्रों के किसानों का समर्थन करने के लिए कई भाषाओं में उपलब्ध',
+                'analysis-title': 'मिट्टी विश्लेषण और खेत विवरण',
+                'ph-label': 'pH स्तर',
+                'nitrogen-label': 'नाइट्रोजन (N)',
+                'phosphorus-label': 'फास्फोरस (P)',
+                'potassium-label': 'पोटेशियम (K)',
+                'temperature-label': 'तापमान',
+                'humidity-label': 'नमी',
+                'rainfall-label': 'वर्षा',
+                'location-label': 'खेत का स्थान',
+                'farm-size-label': 'खेत का आकार',
+                'prev-crop-label': 'पिछली फसल',
+                'analyze-btn': '🔍 AI सिफारिशें प्राप्त करें',
+                'loading-text': 'आपके मिट्टी डेटा का विश्लेषण और सिफारिशें तैयार कर रहे हैं...',
+                'soil-analysis-title': '📋 मिट्टी विश्लेषण परिणाम'
+            },
+            ta: {
+                'main-title': 'ஸ்மார்ட்க்ரோப் AI',
+                'main-subtitle': 'அறிவார்ந்த பயிர் பரிந்துரை அமைப்பு',
+                'nav-home': '🏠 முகப்பு',
+                'nav-analysis': '🔬 மண் பகுப்பாய்வு',
+                'nav-dashboard': '📊 டாஷ்போர்டு',
+                'nav-market': '💰 சந்தை தரவு',
+                'nav-weather': '🌤️ வானிலை',
+                'hero-title': 'நவீன விவசாயிகளுக்கான AI-இயங்கும் பயிர் பரிந்துரைகள்',
+                'hero-description': 'நிகழ்நேர மண் பகுப்பாய்வு, வானிலை முன்னறிவிப்பு, சந்தை போக்குகள் மற்றும் செயற்கைக்கோள் தரவுகளின் அடிப்படையில் தனிப்பட்ட பயிர் பரிந்துரைகளைப் பெறுங்கள்.',
+                'feature1-title': 'செயற்கைக்கோள் தரவு ஒருங்கிணைப்பு',
+                'feature1-desc': 'துல்லியமான வயல் அளவிலான பகுப்பாய்வுக்காக மண் கட்டங்கள் மற்றும் புவன் APIகளிலிருந்து நிகழ்நேர மண் பண்புகள்',
+                'feature2-title': 'வானிலை முன்னறிவிப்பு',
+                'feature2-desc': 'நடவு மற்றும் அறுவடை அட்டவணைகளை மேம்படுத்த உள்ளூர்மயமாக்கப்பட்ட வானிலை கணிப்புகள்',
+                'feature3-title': 'பயிர் சுழற்சி பகுப்பாய்வு',
+                'feature3-desc': 'மண் வளத்தைப் பராமரிக்க கடந்த பயிர் சுழற்சிகளைக் கருத்தில் கொண்டு ஸ்மார்ட் பரிந்துரைகள்',
+                'feature4-title': 'சந்தை புத்திசாலித்தனம்',
+                'feature4-desc': 'விவசாய சந்தைகளிலிருந்து நிகழ்நேர சந்தை விலைகள் மற்றும் தேவை போக்குகள்',
+                'feature5-title': 'AI-இயங்கும் நுண்ணறிவுகள்',
+                'feature5-desc': 'அதிகபட்ச மகசூலுக்கான தனிப்பட்ட பரிந்துரைகளை வழங்கும் மெஷின் லர்னிங் மாடல்கள்',
+                'feature6-title': 'பன்மொழி ஆதரவு',
+                'feature6-desc': 'பல்வேறு பிராந்தியங்களில் உள்ள விவசாயிகளை ஆதரிக்க பல மொழிகளில் கிடைக்கிறது',
+                'analysis-title': 'மண் பகுப்பாய்வு மற்றும் பண்ணை விவரங்கள்',
+                'ph-label': 'pH அளவு',
+                'nitrogen-label': 'நைட்ரஜன் (N)',
+                'phosphorus-label': 'பாஸ்பரஸ் (P)',
+                'potassium-label': 'பொட்டாசியம் (K)',
+                'temperature-label': 'வெப்பநிலை',
+                'humidity-label': 'ஈரப்பதம்',
+                'rainfall-label': 'மழைப்பொழிவு',
+                'location-label': 'பண்ணை இடம்',
+                'farm-size-label': 'பண்ணை அளவு',
+                'prev-crop-label': 'முந்தைய பயிர்',
+                'analyze-btn': '🔍 AI பரிந்துரைகளைப் பெறுங்கள்',
+                'loading-text': 'உங்கள் மண் தரவை பகுப்பாய்வு செய்து பரிந்துரைகளை உருவாக்குகிறோம்...',
+                'soil-analysis-title': '📋 மண் பகுப்பாய்வு முடிவுகள்'
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update active language button
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update all translatable elements
+            Object.keys(translations[lang]).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Mark appropriate tab as active
+            document.querySelector(`[onclick="showPage('${pageId}')"]`).classList.add('active');
+        }
+
+        function runAnalysis() {
+            // Show dashboard with loading
+            showPage('dashboard');
+            
+            // Show loading screen
+            document.getElementById('loading-screen').style.display = 'block';
+            document.getElementById('dashboard-content').style.display = 'none';
+            
+            // Simulate AI analysis
+            setTimeout(() => {
+                // Get input values and update results
+                const ph = document.getElementById('ph').value || '6.5';
+                const nitrogen = document.getElementById('nitrogen').value || '40';
+                const phosphorus = document.getElementById('phosphorus').value || '25';
+                const potassium = document.getElementById('potassium').value || '20';
+                
+                // Update results with actual input values
+                document.getElementById('ph-result').textContent = `${ph} (${ph >= 6.0 && ph <= 7.5 ? 'Optimal' : ph < 6.0 ? 'Acidic' : 'Alkaline'})`;
+                document.getElementById('nitrogen-result').textContent = `${nitrogen} mg/kg (${nitrogen >= 40 ? 'Good' : nitrogen >= 20 ? 'Moderate' : 'Low'})`;
+                document.getElementById('phosphorus-result').textContent = `${phosphorus} mg/kg (${phosphorus >= 25 ? 'Good' : phosphorus >= 15 ? 'Moderate' : 'Low'})`;
+                document.getElementById('potassium-result').textContent = `${potassium} mg/kg (${potassium >= 30 ? 'Good' : potassium >= 20 ? 'Moderate' : 'Low'})`;
+                
+                // Hide loading and show results
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('dashboard-content').style.display = 'block';
+            }, 3000);
+        }
+
+        // Add input validation and interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.value) {
+                        this.style.borderColor = '#27ae60';
+                        this.style.background = '#f8fff8';
+                    } else {
+                        this.style.borderColor = '#ecf0f1';
+                        this.style.background = 'white';
+                    }
+                });
+            });
+            
+            // Auto-populate sample data for demonstration
+            setTimeout(() => {
+                document.getElementById('ph').value = '6.5';
+                document.getElementById('nitrogen').value = '40';
+                document.getElementById('phosphorus').value = '25';
+                document.getElementById('potassium').value = '20';
+                document.getElementById('temperature').value = '25';
+                document.getElementById('humidity').value = '65';
+                document.getElementById('rainfall').value = '100';
+                document.getElementById('location').value = 'Chennai, Tamil Nadu';
+                document.getElementById('farm-size').value = '2.5';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
